@@ -1,0 +1,47 @@
+{{define "extradocs"}}
+<h2>Ask a question over the API</h2><pre>curl -X POST {{.Base}}/api/v1/inquiries \
+  -H "Authorization: Bearer $API_KEY" -H "Content-Type: application/json" \
+  -d '{"question": "How long does the battery last?", "collections": [1], "wait": 20}'</pre>
+<p>With <code>wait</code> (up to 60 seconds) the finished report comes in the same reply. Otherwise ask for it later under the <code>id</code>.</p>
+<div class="scroll"><table><tr><th>Field</th><th>Meaning</th></tr>
+<tr><td><code>question</code></td><td>The main question, up to 400 letters</td></tr>
+<tr><td><code>collections</code></td><td>Numbers of the collections it may read</td></tr>
+<tr><td><code>links</code>, <code>web</code></td><td>Pages to begin with, and whether fitting links on the same sites are followed</td></tr>
+<tr><td><code>text</code></td><td>A text that becomes a source of this inquiry</td></tr>
+<tr><td><code>tree</code></td><td>Smaller questions, one on each line, as in an outline</td></tr>
+<tr><td><code>outline</code>, <code>values</code></td><td>Number of an outline, and what goes into its places: <code>{"product": "ferry"}</code></td></tr>
+<tr><td><code>model</code></td><td><code>true</code>: the connected models work. Otherwise rules do.</td></tr>
+<tr><td><code>limits</code></td><td><code>depth</code>, <code>width</code>, <code>branches</code>, <code>reads</code>, <code>pages</code>, <code>tokens</code>, <code>minutes</code></td></tr>
+<tr><td><code>max_cost_usd</code></td><td>Limit for models, 0.50 if you say nothing</td></tr>
+<tr><td><code>every</code></td><td><code>week</code> or <code>month</code></td></tr></table></div>
+<div class="scroll"><table><tr><th>Address</th><th>What it does</th></tr>
+<tr><td><code>GET /api/v1/inquiries?status=&amp;page=</code></td><td>Inquiries that the team sees</td></tr>
+<tr><td><code>GET /api/v1/inquiries/{id}</code></td><td>The whole report as JSON</td></tr>
+<tr><td><code>GET /api/v1/inquiries/{id}/report.md</code></td><td>Also <code>report.html</code>, <code>report.json</code> and <code>findings.csv</code></td></tr>
+<tr><td><code>POST /api/v1/inquiries/{id}/do</code></td><td>Change the tree, see below</td></tr>
+<tr><td><code>POST /api/v1/inquiries/{id}/sources</code></td><td><code>url</code> or <code>text</code>, <code>title</code>, <code>ask_again</code></td></tr>
+<tr><td><code>POST /api/v1/inquiries/{id}/repeat</code></td><td>A new edition</td></tr>
+<tr><td><code>GET /api/v1/inquiries/{id}/changes</code></td><td>What differs from the edition before</td></tr>
+<tr><td><code>DELETE /api/v1/inquiries/{id}</code></td><td>Only for inquiries of the person who made the key</td></tr>
+<tr><td><code>GET</code>, <code>POST /api/v1/collections</code></td><td>Collections. <code>POST</code> takes <code>name</code> and <code>note</code></td></tr>
+<tr><td><code>GET</code>, <code>POST /api/v1/collections/{id}/sources</code></td><td><code>POST</code> takes <code>url</code> or <code>text</code>, and <code>title</code></td></tr>
+<tr><td><code>PUT /api/v1/collections/{id}/files/{name}</code></td><td>A file as the body, up to 5 MB</td></tr>
+<tr><td><code>GET</code>, <code>DELETE /api/v1/sources/{id}</code></td><td>A kept text. Deleting empties all findings that rest on it, and works only for sources of the person who made the key</td></tr>
+<tr><td><code>POST /api/v1/sources/{id}/verify</code></td><td>Says whether <code>quote</code> stands in the source, and where</td></tr></table></div>
+<p>A key never sees inquiries that only one person sees in the panel. Models, notices and limits are changed in the panel.</p>
+<h3>Change the tree</h3><p>Send <code>do</code> and the number of the <code>branch</code>; <code>0</code> is the main question. <code>cut</code>, <code>again</code>, <code>ask</code> (with <code>question</code>, or <code>question</code> and <code>formula</code> for a calculation), <code>add</code> (with <code>question</code>), <code>finding</code> (with <code>source</code>, <code>quote</code>, <code>says</code>, <code>doubt</code>), <code>note</code> (with <code>says</code>). Without a branch: <code>pause</code>, <code>resume</code>, <code>stop</code>, <code>limits</code>, <code>sum</code>.</p>
+<pre>curl -X POST {{.Base}}/api/v1/inquiries/1/do \
+  -H "Authorization: Bearer $API_KEY" -H "Content-Type: application/json" \
+  -d '{"do": "add", "branch": "0", "question": "How many crossings did the ferry have in 2025?", "wait": 20}'</pre>
+<h3>Is this quotation genuine?</h3><pre>curl -X POST {{.Base}}/api/v1/sources/1/verify \
+  -H "Authorization: Bearer $API_KEY" -H "Content-Type: application/json" \
+  -d '{"quote": "The battery lasts about 12 years"}'</pre>
+<h2>Outlines and formulas</h2><pre>What is the price of {thing}?
+What does {thing} cost in a year?
+	What does the power for {thing} cost in a year?
+	What does the insurance of {thing} cost in a year?
+Five years in all = B1 + (B2.1 + B2.2) * 5</pre>
+<p>Indented lines stand below the line above them. <code>B2.1</code> is the leading figure of branch 2.1, and <code>F7</code> is the figure of finding 7. Formulas know <code>+ - * /</code>, brackets, percent, <code>sum</code>, <code>mean</code>, <code>min</code>, <code>max</code>, <code>round(x, places)</code>, <code>share(a, b)</code> and <code>change(old, new)</code>. Units have to fit together. A contradicted figure is not used until somebody decides.</p>
+<h2>Test tasks</h2><p>“A right answer contains”: <code>;</code> means and, <code>|</code> means or, <code>!</code> means not. <code>12 years ; !310,000</code>. <code>NOTHING</code> means that the passage has no answer.</p>
+<h2>Notices</h2><p>A notice is a <code>POST</code> with <code>event</code> (<code>finished</code>, <code>paused</code>, <code>changed</code>, <code>contradiction</code>) and the numbers of the inquiry and edition. The header <code>X-Headwater-Signature: t=TIME,v1=HEX</code> holds the HMAC-SHA256 of <code>TIME.BODY</code> with your secret. Compare it before you trust a notice. If your address does not answer with 2xx, it is tried again after 1, 5 and 30 minutes.</p>
+{{end}}

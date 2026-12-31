@@ -1,0 +1,1 @@
+{{define "page"}}{{template "pubtop" .}}<div class="wrap page report"><p><a href="/example">Back to the example report</a></p><h1>{{.R.S "title"}}</h1><p class="note">An invented text. The marked places are findings of the report. SHA-256 <code class="sha">{{.R.S "sha"}}</code></p>{{template "blocks" .Blocks}}</div>{{template "pubend" .}}{{end}}

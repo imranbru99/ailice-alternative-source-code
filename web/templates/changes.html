@@ -1,0 +1,7 @@
+{{define "page"}}{{template "apptop" .}}{{$q := .Q}}<p><a href="/app/inquiries/{{$q.I "id"}}">{{$q.S "title"}}</a></p>
+{{if not .D.Prev}}<p class="empty">There is no earlier edition to compare with.</p>{{else}}<p class="note">Edition {{$q.I "edition"}} of {{date ($q.I "created_at")}}, compared with <a href="/app/inquiries/{{.D.Prev.I "id"}}">edition {{.D.Prev.I "edition"}} of {{date (.D.Prev.I "created_at")}}</a>.{{if ne ($q.S "status") "done"}} The new edition is not finished yet.{{end}}</p>
+{{if not .D.Changed}}<p class="lead">Nothing has changed.</p>{{end}}
+{{range .D.Rows}}<section class="card"><h2>{{with .Path}}<span class="no">{{.}}</span> {{end}}{{.Ask}}</h2>
+{{range .Moved}}<div class="sides moved"><div><small>before</small>{{.Old.S "says"}}</div><div><small>now</small>{{.New.S "says"}}</div></div>{{end}}
+{{range .New}}<p class="plus"><span class="tag s-done">new</span> {{.New.S "says"}}</p>{{end}}{{range .Gone}}<p class="minus"><span class="tag s-cut">gone</span> <del>{{.Old.S "says"}}</del></p>{{end}}{{if .Same}}<p class="none">{{len .Same}} {{if eq (len .Same) 1}}finding{{else}}findings{{end}} as before.</p>{{end}}</section>{{end}}
+{{if .D.Pages}}<div class="card"><h2>Pages</h2>{{range .D.Pages}}<div class="line"><span>{{.Title}}</span><small>{{.State}}</small></div>{{end}}</div>{{end}}{{end}}{{template "append" .}}{{end}}

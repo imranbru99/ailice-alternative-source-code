@@ -1,0 +1,16 @@
+{{define "page"}}{{template "apptop" .}}
+<form class="form wide" method="post" action="/app/inquiries">
+{{if .Outline}}<input type="hidden" name="outline" value="{{.Outline.I "id"}}"><div class="card"><h2>{{.Outline.S "name"}}</h2><p>{{.Outline.S "question"}}</p><pre class="tree">{{.Outline.S "tree"}}</pre><div class="form">{{range $i, $h := .Holes}}<label>{{title $h}}<input name="hole{{$i}}" required maxlength="100"></label>{{end}}</div></div>
+{{else}}<label>Your question<textarea name="question" rows="2" required maxlength="400" autofocus>{{.Question}}</textarea></label>
+<details><summary>Give the smaller questions yourself</summary><label>One on each line, indented below its question<textarea name="tree" rows="6" spellcheck="false" placeholder="What does the ferry cost?&#10;What does the charging station cost?&#10;Both together = B1 + B2"></textarea></label><p class="note">Without them the question is divided for you. The questions you give here are not divided any further.</p>{{if .Outlines}}<p>Or use an outline: {{range $i, $o := .Outlines}}{{if $i}}, {{end}}<a href="?outline={{$o.id}}">{{$o.name}}</a>{{end}}</p>{{end}}</details>{{end}}
+<h2>What it may read</h2>
+{{if .Shelves}}<div class="checks">{{range .Shelves}}<label class="check"><input type="checkbox" name="shelf" value="{{.id}}">{{.name}} <em>{{.n}} sources</em></label>{{end}}</div>{{end}}
+<label>Web pages, one link on each line<textarea name="links" rows="3" placeholder="https://"></textarea></label>
+<label class="check"><input type="checkbox" name="web" value="1">Follow fitting links on the same sites{{if .Search}}, and use the search service{{end}}</label>
+<details><summary>Paste a text</summary><label>Text<textarea name="text" rows="6"></textarea></label></details>
+<h2>Who does the work</h2>
+<div class="choice"><label class="check"><input type="radio" name="mode" value="model"{{if .Ready}} checked{{else}} disabled{{end}}><span><b>Language models</b> <em>{{if .Ready}}The models chosen on the bench. Questions and passages are sent to them.{{else}}None is connected yet. A manager adds one under Models, or an owner under Settings.{{end}}</em></span></label>
+<label class="check"><input type="radio" name="mode" value="rules"{{if not .Ready}} checked{{end}}><span><b>Rules</b> <em>Search by words, copied sentences, compared figures. Free, and nothing leaves this server except requests for pages.</em></span></label></div>
+<details><summary>Limits</summary><div class="limits">{{range .Bounds}}<label>{{.Name}}<input name="{{.Key}}" type="number" min="{{.Lo}}" max="{{.Hi}}" value="{{.V}}"></label>{{end}}<label>Dollars for models<input name="max_cost" inputmode="decimal" value="{{.Cost}}"></label></div><p class="note">At the limit of tokens, dollars or minutes the inquiry pauses and tells you. You can raise the limit later.</p></details>
+<div class="two"><label>Who sees it<select name="seen"><option value="team">The whole team</option><option value="me">Only me</option></select></label><label>Ask again<select name="every"><option value="">Not by itself</option><option value="week">Every week</option><option value="month">Every month</option></select></label></div>
+<button class="btn">Start</button></form>{{template "append" .}}{{end}}

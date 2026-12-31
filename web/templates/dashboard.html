@@ -1,0 +1,9 @@
+{{define "page"}}{{template "apptop" .}}
+{{if .Write}}<form class="askbar" action="/app/inquiries/new"><input name="question" maxlength="400" placeholder="What do you want to know?" aria-label="Your question"><button class="btn">Ask</button></form>{{end}}
+{{if .Hands}}<div class="card handcard"><h2>In your hands</h2>{{range .Hands}}<a class="line" href="/app/inquiries/{{.id}}/branches/{{.path}}"><span>{{.ask}}<small>{{.title}}</small></span></a>{{end}}</div>{{end}}
+{{if .Last}}<h2 class="up"><a href="/app/inquiries/{{.Last.I "id"}}">{{.Last.S "title"}}</a></h2>{{template "map" .}}{{end}}
+<div class="grid2"><div class="card"><h2>Going on</h2>{{range .Live}}<a class="line" href="/app/inquiries/{{.id}}"><span>{{.title}}<small>{{if .why}}{{.why}}{{else}}{{.over}} of {{.branches}} branches ended{{end}}</small></span>{{template "status" .status}}</a>{{else}}<p class="empty">Nothing is running.</p>{{end}}</div>
+<div class="card"><h2>Finished</h2>{{range .Done}}<a class="line" href="/app/inquiries/{{.id}}"><span>{{.title}}<small>{{.findings}} {{if eq .findings 1}}finding{{else}}findings{{end}}, {{ago .ended_at}}</small></span></a>{{else}}<p class="empty">No finished inquiry yet.</p>{{end}}</div></div>
+<div class="grid2"><div class="card"><h2>This workspace</h2><dl><dt>Inquiries</dt><dd><a href="/app/inquiries">{{big .N}}</a></dd><dt>Sources in collections</dt><dd><a href="/app/shelves">{{big .Sources}}</a></dd><dt>Undecided contradictions</dt><dd><a href="/app/contradictions">{{big .Clashes}}</a></dd><dt>Models this month</dt><dd>{{if .Manage}}<a href="/app/limits">{{.Spent}} of {{.Ceiling}}</a>{{else}}{{.Spent}} of {{.Ceiling}}{{end}}</dd></dl></div>
+<div class="card"><h2>Asked again by itself</h2>{{range .Again}}<a class="line" href="/app/inquiries/{{.id}}"><span>{{.title}}<small>edition {{.edition}}</small></span></a>{{else}}<p class="empty">No inquiry is repeated weekly or monthly.</p>{{end}}</div></div>
+{{template "append" .}}{{end}}
